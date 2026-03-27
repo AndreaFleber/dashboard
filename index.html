@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Andrea Fleber — Centro di Controllo</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap');
+
+:root {
+  --bg: #0a0a0a;
+  --surface: #111111;
+  --surface2: #181818;
+  --border: #222222;
+  --text: #e8e8e8;
+  --text-dim: #666666;
+  --text-mid: #999999;
+  --accent: #f0e040;
+  --accent2: #40e0f0;
+  --red: #f04060;
+  --green: #40f090;
+  --orange: #f09040;
+  --purple: #a040f0;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Syne', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ── HEADER ── */
+header {
+  padding: 40px 48px 32px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.header-left h1 {
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.header-left h1 span { color: var(--accent); }
+.header-left p {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  margin-top: 8px;
+  letter-spacing: 0.08em;
+}
+.stats-row {
+  display: flex;
+  gap: 32px;
+}
+.stat {
+  text-align: right;
+}
+.stat-num {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1;
+}
+.stat-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+  margin-top: 4px;
+}
+
+/* ── TABS ── */
+.tabs {
+  display: flex;
+  gap: 0;
+  padding: 0 48px;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+.tab {
+  padding: 16px 24px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: all 0.15s;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  font-family: 'Syne', sans-serif;
+}
+.tab:hover { color: var(--text); }
+.tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* ── MAIN ── */
+main { padding: 40px 48px; }
+
+.section { display: none; }
+.section.active { display: block; }
+
+/* ── SECTION TITLE ── */
+.section-title {
+  font-size: 0.65rem;
+  font-family: 'Space Mono', monospace;
+  letter-spacing: 0.15em;
+  color: var(--text-dim);
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── GRID ── */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 16px; }
+
+/* ── CARD ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  transition: border-color 0.15s;
+}
+.card:hover { border-color: #333; }
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+.card-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.card-subtitle {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--text-dim);
+  margin-top: 3px;
+  letter-spacing: 0.05em;
+}
+.card-desc {
+  font-size: 0.78rem;
+  color: var(--text-mid);
+  line-height: 1.5;
+  margin-bottom: 14px;
+}
+
+/* ── BADGE ── */
+.badge {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.58rem;
+  padding: 3px 8px;
+  border-radius: 3px;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.badge-pub { background: rgba(64,240,144,0.12); color: var(--green); }
+.badge-dev { background: rgba(240,144,64,0.12); color: var(--orange); }
+.badge-idea { background: rgba(160,64,240,0.12); color: var(--purple); }
+.badge-wait { background: rgba(240,64,96,0.12); color: var(--red); }
+.badge-ready { background: rgba(64,224,240,0.12); color: var(--accent2); }
+
+/* ── PLATFORMS ── */
+.platforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.platform {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.58rem;
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: var(--text-dim);
+  letter-spacing: 0.04em;
+}
+
+/* ── ACTION ITEM ── */
+.action-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+.action-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--accent);
+  font-weight: 700;
+  min-width: 28px;
+  padding-top: 2px;
+}
+.action-body {}
+.action-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.action-desc {
+  font-size: 0.75rem;
+  color: var(--text-mid);
+  line-height: 1.5;
+}
+.action-meta {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.meta-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.58rem;
+  padding: 2px 7px;
+  border-radius: 3px;
+  letter-spacing: 0.04em;
+}
+.meta-urgente { background: rgba(240,64,96,0.15); color: var(--red); }
+.meta-medio { background: rgba(240,144,64,0.15); color: var(--orange); }
+.meta-basso { background: rgba(64,240,144,0.15); color: var(--green); }
+.meta-type { background: rgba(240,224,64,0.1); color: var(--accent); }
+
+/* ── SERIES BLOCK ── */
+.series-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.series-header {
+  padding: 14px 20px;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+}
+.series-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.series-count {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--text-dim);
+}
+.series-body {
+  display: none;
+  padding: 12px 20px;
+}
+.series-body.open { display: block; }
+.series-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.78rem;
+}
+.series-item:last-child { border-bottom: none; }
+.series-item-name { color: var(--text-mid); }
+.series-item-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--text-dim);
+}
+
+/* ── CHANNEL CARD ── */
+.channel-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+}
+.channel-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.channel-url {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--accent2);
+  margin-bottom: 12px;
+}
+.channel-purpose {
+  font-size: 0.75rem;
+  color: var(--text-mid);
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+.channel-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.channel-freq {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--text-dim);
+}
+
+/* ── OVERVIEW GRID ── */
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 40px;
+}
+.ov-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  text-align: center;
+}
+.ov-num {
+  font-size: 2.4rem;
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.ov-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+}
+
+@media (max-width: 768px) {
+  header { padding: 24px; flex-direction: column; gap: 20px; align-items: flex-start; }
+  .tabs { padding: 0 24px; }
+  main { padding: 24px; }
+  .overview-grid { grid-template-columns: repeat(2,1fr); }
+  .grid-2 { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>ANDREA <span>FLEBER</span></h1>
+    <p>// CENTRO DI CONTROLLO PROGETTI — 2026</p>
+  </div>
+  <div class="stats-row">
+    <div class="stat">
+      <div class="stat-num">130+</div>
+      <div class="stat-label">OPERE TOTALI</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">20+</div>
+      <div class="stat-label">CANALI ATTIVI</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">7</div>
+      <div class="stat-label">GIOCHI/APP LIVE</div>
+    </div>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('overview')">OVERVIEW</button>
+  <button class="tab" onclick="showTab('azione')">PIANO D'AZIONE</button>
+  <button class="tab" onclick="showTab('giochi')">GIOCHI & APP</button>
+  <button class="tab" onclick="showTab('romanzi')">ROMANZI</button>
+  <button class="tab" onclick="showTab('arte')">ARTE & POESIA</button>
+  <button class="tab" onclick="showTab('canali')">CANALI</button>
+</div>
+
+<main>
+
+<!-- ══════════════════════════════════════════════ OVERVIEW -->
+<div id="overview" class="section active">
+
+  <div class="overview-grid">
+    <div class="ov-card">
+      <div class="ov-num" style="color:var(--green)">7</div>
+      <div class="ov-label">GIOCHI/APP LIVE</div>
+    </div>
+    <div class="ov-card">
+      <div class="ov-num" style="color:var(--accent)">40+</div>
+      <div class="ov-label">ROMANZI PUBBLICATI</div>
+    </div>
+    <div class="ov-card">
+      <div class="ov-num" style="color:var(--accent2)">13</div>
+      <div class="ov-label">SERIE IN CORSO</div>
+    </div>
+    <div class="ov-card">
+      <div class="ov-num" style="color:var(--orange)">60+</div>
+      <div class="ov-label">IN SVILUPPO</div>
+    </div>
+  </div>
+
+  <div class="section-title">AREE CREATIVE</div>
+  <div class="grid">
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">🎮 Giochi & App</div>
+          <div class="card-subtitle">ITCH.IO · NETLIFY · GITHUB</div>
+        </div>
+        <span class="badge badge-pub">4 LIVE</span>
+      </div>
+      <div class="card-desc">Legion Tycoon, Epistemic Arena, AIthens, Registro Primario. Ecomondi e Fluxball in sviluppo.</div>
+      <div class="platforms">
+        <span class="platform">itch.io</span>
+        <span class="platform">netlify</span>
+        <span class="platform">github</span>
+        <span class="platform">replit</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">📚 Romanzi</div>
+          <div class="card-subtitle">KDP · LINKTR.EE · 13 SERIE</div>
+        </div>
+        <span class="badge badge-pub">40+ PUB</span>
+      </div>
+      <div class="card-desc">Serie principali: Umbra (9+), Fluido Viola (7), Gli Attraversatori (6), Le Cronache di Pietra (5), Borges, Helios Divide, La Rete di Carne e altre.</div>
+      <div class="platforms">
+        <span class="platform">KDP</span>
+        <span class="platform">linktree</span>
+        <span class="platform">instagram</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">🎨 Arte Visiva</div>
+          <div class="card-subtitle">SAATCHI · BEHANCE · INSTAGRAM</div>
+        </div>
+        <span class="badge badge-pub">ATTIVO</span>
+      </div>
+      <div class="card-desc">Autoritratto, serie Detonation, Ante, arte concettuale. Immagini salvate in iCloud Drive.</div>
+      <div class="platforms">
+        <span class="platform">saatchi</span>
+        <span class="platform">behance</span>
+        <span class="platform">instagram</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">🌙 just.onesky</div>
+          <div class="card-subtitle">INSTAGRAM · ASTROLOGIA AUTOMATIZZATA</div>
+        </div>
+        <span class="badge badge-pub">LIVE</span>
+      </div>
+      <div class="card-desc">Pipeline automatizzata: 5 tradizioni zodiacali, caroselli giornalieri generati con NASA ephemeris e Cloudinary. Pubblica su @just.onesky via Instagram Graph API.</div>
+      <div class="platforms">
+        <span class="platform">python</span>
+        <span class="platform">instagram</span>
+        <span class="platform">cloudinary</span>
+        <span class="platform">github actions</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">📱 @strumenti.ia</div>
+          <div class="card-subtitle">INSTAGRAM · CONTENUTI IA</div>
+        </div>
+        <span class="badge badge-pub">ATTIVO</span>
+      </div>
+      <div class="card-desc">Caroselli su tool IA gratuiti. Stile editoriale nero/bianco. Già pubblicati: ChatGPT, Perplexity, Canva AI, Claude, Gemini.</div>
+      <div class="platforms">
+        <span class="platform">instagram</span>
+        <span class="platform">canva</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">🎵 Musica & Profumi</div>
+          <div class="card-subtitle">SAATCHI · ARTLIST</div>
+        </div>
+        <span class="badge badge-dev">IN SVILUPPO</span>
+      </div>
+      <div class="card-desc">Traccia I – L'attesa (canzone senza note e senza testo). Profumi: Io, Equilibrium, Detonation.</div>
+      <div class="platforms">
+        <span class="platform">artlist</span>
+        <span class="platform">saatchi</span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="section-title" style="margin-top:32px">LINK RAPIDI</div>
+  <div class="grid">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px">🚀 Progetti Live</div>
+      <div style="display:flex;flex-direction:column;gap:8px;font-family:'Space Mono',monospace;font-size:0.65rem;">
+        <a href="https://sybil-score.netlify.app" target="_blank" style="color:var(--accent2);text-decoration:none;">↗ sybil-score.netlify.app</a>
+        <a href="https://andrea-fleber.itch.io/legion-tycoon" target="_blank" style="color:var(--accent2);text-decoration:none;">↗ legion-tycoon (itch.io)</a>
+        <a href="https://andrea-fleber.itch.io/notequest" target="_blank" style="color:var(--accent2);text-decoration:none;">↗ notequest (itch.io)</a>
+        <a href="https://andreafleber.github.io/romanzo-che-ti-dimentica/" target="_blank" style="color:var(--accent2);text-decoration:none;">↗ romanzo-che-ti-dimentica</a>
+        <a href="https://joyful-haupia-12fc6c.netlify.app" target="_blank" style="color:var(--accent2);text-decoration:none;">↗ legion-tycoon (netlify)</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px">🛠 Backend & Admin</div>
+      <div style="display:flex;flex-direction:column;gap:8px;font-family:'Space Mono',monospace;font-size:0.65rem;">
+        <a href="https://supabase.com/dashboard/project/mkmihvdmenjjaspoqowy" target="_blank" style="color:var(--orange);text-decoration:none;">↗ Supabase — Sybil</a>
+        <a href="https://supabase.com/dashboard/project/ewtnkiqvyxlsynjfgocw" target="_blank" style="color:var(--orange);text-decoration:none;">↗ Supabase — Legion Tycoon</a>
+        <a href="https://github.com/AndreaFleber/Sybil" target="_blank" style="color:var(--orange);text-decoration:none;">↗ GitHub — Sybil (privato)</a>
+        <a href="https://github.com/AndreaFleber/just-onesky" target="_blank" style="color:var(--orange);text-decoration:none;">↗ GitHub — just.onesky</a>
+        <a href="https://app.netlify.com" target="_blank" style="color:var(--orange);text-decoration:none;">↗ Netlify Dashboard</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px">📱 Social & Distribuzione</div>
+      <div style="display:flex;flex-direction:column;gap:8px;font-family:'Space Mono',monospace;font-size:0.65rem;">
+        <a href="https://andrea-fleber.itch.io" target="_blank" style="color:var(--green);text-decoration:none;">↗ andrea-fleber.itch.io</a>
+        <a href="https://kdp.amazon.com" target="_blank" style="color:var(--green);text-decoration:none;">↗ KDP Amazon</a>
+        <a href="https://www.instagram.com/andreafleber" target="_blank" style="color:var(--green);text-decoration:none;">↗ @andreafleber</a>
+        <a href="https://www.instagram.com/just.onesky" target="_blank" style="color:var(--green);text-decoration:none;">↗ @just.onesky</a>
+        <a href="https://www.instagram.com/strumenti.ia" target="_blank" style="color:var(--green);text-decoration:none;">↗ @strumenti.ia</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ PIANO D'AZIONE -->
+<div id="azione" class="section">
+
+  <div class="section-title">PRIORITÀ IMMEDIATA — QUESTA SETTIMANA</div>
+
+  <div class="action-item">
+    <div class="action-num">01</div>
+    <div class="action-body">
+      <div class="action-title">Postare Legion Tycoon su Reddit</div>
+      <div class="action-desc">r/incremental_games e r/WebGames. Il gioco è live su andrea-fleber.itch.io/legion-tycoon — basta copiare il testo già preparato. I primi 3 giorni sono cruciali per il traffico.</div>
+      <div class="action-meta">
+        <span class="meta-tag meta-urgente">URGENTE</span>
+        <span class="meta-tag meta-type">MARKETING</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="action-item">
+    <div class="action-num">02</div>
+    <div class="action-body">
+      <div class="action-title">Pubblicare i romanzi "Pronto per KDP"</div>
+      <div class="action-desc">L'archivio vivente, Omega (serie Borges) e L'ombra del lupo grigio, I rifugiati dell'est (Le Cronache di Pietra) sono già pronti. Vanno solo caricati su KDP.</div>
+      <div class="action-meta">
+        <span class="meta-tag meta-urgente">URGENTE</span>
+        <span class="meta-tag meta-type">ROMANZI</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="action-item">
+    <div class="action-num">03</div>
+    <div class="action-body">
+      <div class="action-title">Completare AstrologIA e automatizzare Instagram</div>
+      <div class="action-desc">La pipeline è quasi pronta. Una volta funzionante pubblica ogni giorno senza intervento manuale — è il canale con più potenziale di crescita organica.</div>
+      <div class="action-meta">
+        <span class="meta-tag meta-medio">MEDIO</span>
+        <span class="meta-tag meta-type">TECH</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="action-item">
+    <div class="action-num">04</div>
+    <div class="action-body">
+      <div class="action-title">Aggiungere copertina e ottimizzare itch.io</div>
+      <div class="action-desc">Legion Tycoon ha bisogno di una copertina professionale (Colosseo + centurioni). Generare con DALL-E, aggiungere su itch.io. Anche le dimensioni iframe vanno corrette (1100x800).</div>
+      <div class="action-meta">
+        <span class="meta-tag meta-medio">MEDIO</span>
+        <span class="meta-tag meta-type">DESIGN</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="action-item">
+    <div class="action-num">05</div>
+    <div class="action-body">
+      <div class="action-title">Consolidare questo Notion con tutti i progetti mancanti</div>
+      <div class="action-desc">Questo dashboard è un punto di partenza. Aggiungere i progetti che mancano (AstrologIA, tutti i giochi, serie romanzi incomplete) e usarlo come riferimento settimanale.</div>
+      <div class="action-meta">
+        <span class="meta-tag meta-medio">MEDIO</span>
+        <span class="meta-tag meta-type">ORGANIZZAZIONE</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top:32px">PROSSIMO MESE</div>
+
+  <div class="action-item">
+    <div class="action-num">06</div>
+    <div class="action-body">
+      <div class="action-title">Versione premium Legion Tycoon</div>
+      <div class="action-desc">Aggiungere sistema di sblocco a pagamento per Atti II e III. Prezzo suggerito: 1.99€ su itch.io o Gumroad. Da fare dopo aver raccolto feedback dai primi giocatori.</div>
+      <div class="action-meta">
+        <span class="meta-tag meta-basso">BASSO</span>
+        <span class="meta-tag meta-type">MONETIZZAZIONE</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="action-item">
+    <div class="action-num">07</div>
+    <div class="action-body">
+      <div class="action-title">Ottimizzare Legion Tycoon per mobile</div>
+      <div class="action-desc">Prerequisito per eventuale pubblicazione su Android. Interfaccia touch, bottoni più grandi, mappa scrollabile. Da fare quando il gioco desktop è stabilizzato.</div>
+      <div class="action-meta">
+        <span class="meta-tag meta-basso">BASSO</span>
+        <span class="meta-tag meta-type">TECH</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="action-item">
+    <div class="action-num">08</div>
+    <div class="action-body">
+      <div class="action-title">Completare Ecomondi — video presentazione per Erikson</div>
+      <div class="action-desc">Il gioco di carte è in attesa di un video di presentazione. Erikson sta aspettando. Da sbloccare con priorità media.</div>
+      <div class="action-meta">
+        <span class="meta-tag meta-medio">MEDIO</span>
+        <span class="meta-tag meta-type">GIOCHI</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════ GIOCHI & APP -->
+<div id="giochi" class="section">
+  <div class="section-title">PUBBLICATI</div>
+  <div class="grid">
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">⚔ Legion Tycoon</div>
+          <div class="card-subtitle">IDLE TYCOON · ROMANO</div>
+        </div>
+        <span class="badge badge-pub">LIVE</span>
+      </div>
+      <div class="card-desc">Idle tycoon strategico ambientato nell'Impero Romano. 3 atti, tech tree, eroi, edifici, stagioni, classifica globale Supabase.</div>
+      <div class="platforms">
+        <span class="platform">itch.io ✓</span>
+        <span class="platform">netlify ✓</span>
+        <span class="platform">supabase ✓</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">🧠 Epistemic Arena</div>
+          <div class="card-subtitle">SIMULAZIONE · BAYESIANA</div>
+        </div>
+        <span class="badge badge-pub">LIVE</span>
+      </div>
+      <div class="card-desc">Agenti AI che aggiornano credenze bayesiane per identificare un colpevole. Simulazione epistemica multi-agente.</div>
+      <div class="platforms">
+        <span class="platform">itch.io ✓</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">🏛 AIthens</div>
+          <div class="card-subtitle">FRAMEWORK · PYTHON · CITTÀ AI</div>
+        </div>
+        <span class="badge badge-pub">LIVE</span>
+      </div>
+      <div class="card-desc">Framework Python espandibile per simulare una città con agenti AI. Mercato, archivio, ospedale, fabbrica. Venduto come strumento su itch.io.</div>
+      <div class="platforms">
+        <span class="platform">itch.io ✓</span>
+        <span class="platform">github</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">📋 Registro Primario</div>
+          <div class="card-subtitle">OPERA CONCETTUALE · LOG</div>
+        </div>
+        <span class="badge badge-pub">LIVE</span>
+      </div>
+      <div class="card-desc">Sequenza di LOG che documentano l'automazione progressiva dell'umano. "Il nostro suicidio, inconsapevolmente consapevole." Opera letteraria/concettuale.</div>
+      <div class="platforms">
+        <span class="platform">itch.io ✓</span>
+        <span class="platform">github</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">📊 Egogramma</div>
+          <div class="card-subtitle">APP · ECG EMOZIONALE</div>
+        </div>
+        <span class="badge badge-pub">LIVE</span>
+      </div>
+      <div class="card-desc">ECG emozionale interattivo. Per modificare la linea: repository egogramma → data.json → modifica value → commit.</div>
+      <div class="platforms">
+        <span class="platform">github ✓</span>
+        <span class="platform">chatgpt</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">🔮 Sybil</div>
+          <div class="card-subtitle">AI · PREDIZIONI · SUPABASE</div>
+        </div>
+        <span class="badge badge-pub">LIVE</span>
+      </div>
+      <div class="card-desc">Campionato di credibilità tra modelli AI. Stack: Supabase + GitHub Actions (orchestratore Python) + Netlify. Modelli attivi: Groq (Llama 3.1) e Gemini 3 Flash.</div>
+      <div class="platforms">
+        <span class="platform"><a href="https://sybil-score.netlify.app" target="_blank" style="color:var(--accent2);text-decoration:none;">sybil-score.netlify.app ↗</a></span>
+        <span class="platform">supabase ✓</span>
+        <span class="platform">github actions ✓</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">🎵 NoteQuest</div>
+          <div class="card-subtitle">SIGHT-READING · CANVAS API</div>
+        </div>
+        <span class="badge badge-pub">LIVE</span>
+      </div>
+      <div class="card-desc">Gioco web di lettura a prima vista: identifica brani classici da uno spartito scorrevole al BPM reale. 50 brani di pubblico dominio. Engine notazione custom su Canvas API.</div>
+      <div class="platforms">
+        <span class="platform"><a href="https://andrea-fleber.itch.io/notequest" target="_blank" style="color:var(--accent2);text-decoration:none;">itch.io ↗</a></span>
+        <span class="platform">canvas API</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">🔍 gIAllo (letterario)</div>
+          <div class="card-subtitle">HTML · NOIR · GENERATIVO</div>
+        </div>
+        <span class="badge badge-pub">LIVE</span>
+      </div>
+      <div class="card-desc">Pezzo noir generativo self-contained. Detective AI narratore con 27 frasi centrali randomizzate, apertura/chiusura fissa, schermata pausa con 5 domande investigative.</div>
+      <div class="platforms">
+        <span class="platform">itch.io ✓</span>
+        <span class="platform">github ✓</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">📖 Romanzo che ti dimentica</div>
+          <div class="card-subtitle">HTML · LETTERATURA DIGITALE</div>
+        </div>
+        <span class="badge badge-pub">LIVE</span>
+      </div>
+      <div class="card-desc">Romanzo digitale che dimentica sé stesso. 40 frammenti che scompaiono progressivamente durante la lettura tramite probabilità per frammento.</div>
+      <div class="platforms">
+        <span class="platform"><a href="https://andreafleber.github.io/romanzo-che-ti-dimentica/" target="_blank" style="color:var(--accent2);text-decoration:none;">github pages ↗</a></span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="section-title" style="margin-top:32px">IN SVILUPPO</div>
+  <div class="grid">
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">🕵️ g.IA.llo (interattivo)</div>
+          <div class="card-subtitle">VERCEL · OPENAI · MURDER MYSTERY</div>
+        </div>
+        <span class="badge badge-dev">IN SVILUPPO</span>
+      </div>
+      <div class="card-desc">Web app murder mystery in italiano con chat AI. Architettura serverless Vercel + gpt-4o-mini. Cronologia conversazione implementata. Da completare: assegnazione personaggi e gestione errori API.</div>
+      <div class="platforms">
+        <span class="platform">vercel</span>
+        <span class="platform">openai</span>
+        <span class="platform">javascript</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">🌍 Ecomondi</div>
+          <div class="card-subtitle">GIOCO DI CARTE</div>
+        </div>
+        <span class="badge badge-wait">IN ATTESA</span>
+      </div>
+      <div class="card-desc">Gioco di carte. Erikson attende video di presentazione per procedere.</div>
+      <div class="platforms">
+        <span class="platform">chatgpt</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">⚡ Equilibrio del Caos</div>
+          <div class="card-subtitle">FLUXBALL · BROWSER GAME</div>
+        </div>
+        <span class="badge badge-dev">IN SVILUPPO</span>
+      </div>
+      <div class="card-desc">Gioco browser. Concept: equilibrio del caos.</div>
+      <div class="platforms">
+        <span class="platform">–</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">🛒 Lista della Spesa</div>
+          <div class="card-subtitle">APP MOBILE</div>
+        </div>
+        <span class="badge badge-dev">IN SVILUPPO</span>
+      </div>
+      <div class="card-desc">App per la lista della spesa. In sviluppo su Replit.</div>
+      <div class="platforms">
+        <span class="platform">replit</span>
+        <span class="platform">chatgpt</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">✨ AstrologIA</div>
+          <div class="card-subtitle">PYTHON · INSTAGRAM · NASA API</div>
+        </div>
+        <span class="badge badge-dev">IN SVILUPPO</span>
+      </div>
+      <div class="card-desc">Pipeline automatizzata: calcola dati astrologici con Skyfield/NASA, genera caroselli con gradienti e font TrueType, pubblica su Instagram. Didascalie AI in italiano via Anthropic API.</div>
+      <div class="platforms">
+        <span class="platform">python</span>
+        <span class="platform">instagram graph API</span>
+        <span class="platform">cloudinary</span>
+        <span class="platform">anthropic API</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ ROMANZI -->
+<div id="romanzi" class="section">
+  <div class="section-title">SERIE — clicca per espandere</div>
+
+  <div class="series-block">
+    <div class="series-header" onclick="toggleSeries(this)">
+      <span class="series-name">🌑 Umbra</span>
+      <span class="series-count">9 pubblicati · 4+ in sviluppo</span>
+    </div>
+    <div class="series-body">
+      <div class="series-item"><span class="series-item-name">L'ombra che voleva volare</span><span class="badge badge-pub">KDP</span></div>
+      <div class="series-item"><span class="series-item-name">Umbra e il bullo</span><span class="badge badge-pub">KDP</span></div>
+      <div class="series-item"><span class="series-item-name">Umbra e i colori diversi</span><span class="badge badge-pub">KDP</span></div>
+      <div class="series-item"><span class="series-item-name">Umbra e la grande tempesta</span><span class="badge badge-pub">KDP</span></div>
+      <div class="series-item"><span class="series-item-name">Umbra e lo schermo infinito</span><span class="badge badge-pub">KDP</span></div>
+      <div class="series-item"><span class="series-item-name">Umbra e il tesoro invisibile</span><span class="badge badge-pub">KDP</span></div>
+      <div class="series-item"><span class="series-item-name">Umbra e l'handicap</span><span class="badge badge-dev">IN SVILUPPO</span></div>
+      <div class="series-item"><span class="series-item-name">Umbra e la malattia</span><span class="badge badge-dev">IN SVILUPPO</span></div>
+      <div class="series-item"><span class="series-item-name">Umbra e le sostanze</span><span class="badge badge-dev">IN SVILUPPO</span></div>
+      <div class="series-item"><span class="series-item-name">Umbra e il cuore che batte</span><span class="badge badge-dev">IN SVILUPPO</span></div>
+      <div class="series-item"><span class="series-item-name">Umbra e la guerra</span><span class="badge badge-idea">IDEA</span></div>
+      <div class="series-item"><span class="series-item-name">Umbra e la povertà / immigrazione</span><span class="badge badge-idea">IDEA</span></div>
+      <div class="series-item"><span class="series-item-name">Umbra e i cambiamenti climatici</span><span class="badge badge-idea">IDEA</span></div>
+      <div class="series-item"><span class="series-item-name">Umbra e la solitudine / amicizia</span><span class="badge badge-idea">IDEA</span></div>
+    </div>
+  </div>
+
+  <div class="series-block">
+    <div class="series-header" onclick="toggleSeries(this)">
+      <span class="series-name">🔵 Fluido Viola</span>
+      <span class="series-count">1 pubblicato · 6 in sviluppo</span>
+    </div>
+    <div class="series-body">
+      <div class="series-item"><span class="series-item-name">Il volto rubato</span><span class="badge badge-pub">KDP</span></div>
+      <div class="series-item"><span class="series-item-name">L'eredità fantasma</span><span class="badge badge-dev">IN SVILUPPO</span></div>
+      <div class="series-item"><span class="series-item-name">La vice del morto</span><span class="badge badge-dev">IN SVILUPPO</span></div>
+      <div class="series-item"><span class="series-item-name">Il testimone perfetto</span><span class="badge badge-dev">IN SVILUPPO</span></div>
+      <div class="series-item"><span class="series-item-name">Il labirinto degli specchi</span><span class="badge badge-dev">IN SVILUPPO</span></div>
+      <div class="series-item"><span class="series-item-name">La memoria tradita</span><span class="badge badge-dev">IN SVILUPPO</span></div>
+      <div class="series-item"><span class="series-item-name">Il codice finale</span><span class="badge badge-dev">IN SVILUPPO</span></div>
+    </div>
+  </div>
+
+  <div class="series-block">
+    <div class="series-header" onclick="toggleSeries(this)">
+      <span class="series-name">🚪 Gli Attraversatori</span>
+      <span class="series-count">1 pubblicato · 5 in sviluppo</span>
+    </div>
+    <div class="series-body">
+      <div class="series-item"><span class="series-item-name">La porta impossibile</span><span class="badge badge-pub">KDP</span></div>
+      <div class="series-item"><span class="series-item-name">Il tempo spezzato</span><span class="badge badge-dev">IN SVILUPPO</span></div>
+      <div class="series-item"><span class="series-item-name">La musica del silenzio</span><span class="badge badge-dev">IN SVILUPPO</span></div>
+      <div class="series-item"><span class="series-item-name">Il colore delle emozioni</span><span class="badge badge-dev">IN SVILUPPO</span></div>
+      <div class="series-item"><span class="series-item-name">Il linguaggio perduto</span><span class="badge badge-dev">IN SVILUPPO</span></div>
+      <div class="series-item"><span class="series-item-name">Il ritorno impossibile</span><span class="badge badge-dev">IN SVILUPPO</span></div>
+    </div>
+  </div>
+
+  <div class="series-block">
+    <div class="series-header" onclick="toggleSeries(this)">
+      <span class="series-name">🗿 Le Cronache di Pietra</span>
+      <span class="series-count">1 pubblicato · 2 pronti · 2 in sviluppo</span>
+    </div>
+    <div class="series-body">
+      <div class="series-item"><span class="series-item-name">Il segno del mammut</span><span class="badge badge-pub">KDP</span></div>
+      <div class="series-item"><span class="series-item-name">L'ombra del lupo grigio</span><span class="badge badge-ready">PRONTO KDP</span></div>
+      <div class="series-item"><span class="series-item-name">I rifugiati dell'est</span><span class="badge badge-ready">PRONTO KDP</span></div>
+      <div class="series-item"><span class="series-item-name">L'alba della guerra</span><span class="badge badge-wait">STAND-BY</span></div>
+      <div class="series-item"><span class="series-item-name">Le ombre delle sfere</span><span class="badge badge-dev">IN SVILUPPO</span></div>
+    </div>
+  </div>
+
+  <div class="series-block">
+    <div class="series-header" onclick="toggleSeries(this)">
+      <span class="series-name">📖 Borges</span>
+      <span class="series-count">2 pronti per KDP</span>
+    </div>
+    <div class="series-body">
+      <div class="series-item"><span class="series-item-name">L'archivio vivente</span><span class="badge badge-ready">PRONTO KDP</span></div>
+      <div class="series-item"><span class="series-item-name">Omega</span><span class="badge badge-ready">PRONTO KDP</span></div>
+    </div>
+  </div>
+
+  <div class="series-block">
+    <div class="series-header" onclick="toggleSeries(this)">
+      <span class="series-name">☀ Helios Divide</span>
+      <span class="series-count">3 in sviluppo</span>
+    </div>
+    <div class="series-body">
+      <div class="series-item"><span class="series-item-name">Il traduttore di sistemi</span><span class="badge badge-dev">IN SVILUPPO</span></div>
+      <div class="series-item"><span class="series-item-name">La custodia delle voci</span><span class="badge badge-dev">IN SVILUPPO</span></div>
+      <div class="series-item"><span class="series-item-name">L'erede del sole</span><span class="badge badge-dev">IN SVILUPPO</span></div>
+    </div>
+  </div>
+
+  <div class="series-block">
+    <div class="series-header" onclick="toggleSeries(this)">
+      <span class="series-name">🕸 La Rete di Carne</span>
+      <span class="series-count">4 in sviluppo</span>
+    </div>
+    <div class="series-body">
+      <div class="series-item"><span class="series-item-name">Le origini (prequel)</span><span class="badge badge-dev">IN SVILUPPO</span></div>
+      <div class="series-item"><span class="series-item-name">La rete di carne</span><span class="badge badge-dev">IN SVILUPPO</span></div>
+      <div class="series-item"><span class="series-item-name">La rete di carne 2</span><span class="badge badge-dev">IN SVILUPPO</span></div>
+      <div class="series-item"><span class="series-item-name">Nodo nero</span><span class="badge badge-dev">IN SVILUPPO</span></div>
+    </div>
+  </div>
+
+  <div class="series-block">
+    <div class="series-header" onclick="toggleSeries(this)">
+      <span class="series-name">🟣 Adattiva</span>
+      <span class="series-count">5 in sviluppo</span>
+    </div>
+    <div class="series-body">
+      <div class="series-item"><span class="series-item-name">L'era dei puri</span><span class="badge badge-dev">IN SVILUPPO</span></div>
+      <div class="series-item"><span class="series-item-name">Adattiva 1</span><span class="badge badge-dev">IN SVILUPPO</span></div>
+      <div class="series-item"><span class="series-item-name">Adattiva 2</span><span class="badge badge-dev">IN SVILUPPO</span></div>
+      <div class="series-item"><span class="series-item-name">Adattiva 3</span><span class="badge badge-dev">IN SVILUPPO</span></div>
+      <div class="series-item"><span class="series-item-name">Il ritorno degli antichi</span><span class="badge badge-dev">IN SVILUPPO</span></div>
+      <div class="series-item"><span class="series-item-name">La nuova simbiosi</span><span class="badge badge-dev">IN SVILUPPO</span></div>
+      <div class="series-item"><span class="series-item-name">L'alba dei cambiamenti</span><span class="badge badge-dev">IN SVILUPPO</span></div>
+    </div>
+  </div>
+
+  <div class="series-block">
+    <div class="series-header" onclick="toggleSeries(this)">
+      <span class="series-name">📚 Romanzi Singoli Pubblicati</span>
+      <span class="series-count">15+ pubblicati</span>
+    </div>
+    <div class="series-body">
+      <div class="series-item"><span class="series-item-name">Il teorema dell'umanità</span><span class="badge badge-pub">KDP</span></div>
+      <div class="series-item"><span class="series-item-name">Il colpo nel tempo</span><span class="badge badge-pub">KDP</span></div>
+      <div class="series-item"><span class="series-item-name">Il solipsista</span><span class="badge badge-pub">KDP</span></div>
+      <div class="series-item"><span class="series-item-name">La memoria di E.V.A.</span><span class="badge badge-pub">KDP</span></div>
+      <div class="series-item"><span class="series-item-name">La porta impossibile</span><span class="badge badge-pub">KDP</span></div>
+      <div class="series-item"><span class="series-item-name">Scrivere con l'algoritmo</span><span class="badge badge-pub">KDP</span></div>
+      <div class="series-item"><span class="series-item-name">L'ultimo testamento</span><span class="badge badge-pub">KDP</span></div>
+      <div class="series-item"><span class="series-item-name">Lezioni di vita</span><span class="badge badge-pub">KDP</span></div>
+      <div class="series-item"><span class="series-item-name">Pronto?</span><span class="badge badge-pub">KDP</span></div>
+      <div class="series-item"><span class="series-item-name">Visioni nell'ombra</span><span class="badge badge-pub">KDP</span></div>
+      <div class="series-item"><span class="series-item-name">Il confessionale</span><span class="badge badge-pub">KDP</span></div>
+      <div class="series-item"><span class="series-item-name">La scena</span><span class="badge badge-pub">KDP</span></div>
+      <div class="series-item"><span class="series-item-name">Il confine del tempo</span><span class="badge badge-pub">KDP</span></div>
+      <div class="series-item"><span class="series-item-name">Codice primordiale</span><span class="badge badge-pub">KDP</span></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════ ARTE & POESIA -->
+<div id="arte" class="section">
+  <div class="section-title">ARTE VISIVA</div>
+  <div class="grid">
+    <div class="card">
+      <div class="card-header">
+        <div><div class="card-title">🖼 Autoritratto</div><div class="card-subtitle">ARTE VISIVA</div></div>
+        <span class="badge badge-pub">LIVE</span>
+      </div>
+      <div class="card-desc">Salvato in iCloud Drive.</div>
+      <div class="platforms"><span class="platform">behance ✓</span><span class="platform">world art collection</span></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div><div class="card-title">🔄 Retro</div><div class="card-subtitle">PROSPETTIVA DETERMINANTE</div></div>
+        <span class="badge badge-pub">LIVE</span>
+      </div>
+      <div class="card-desc">Opera visiva sulla prospettiva.</div>
+      <div class="platforms"><span class="platform">behance ✓</span><span class="platform">saatchi ✓</span></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div><div class="card-title">🌅 Alba a Grenoble</div><div class="card-subtitle">SERIE ANTE · L'ATTIMO PRIMA</div></div>
+        <span class="badge badge-pub">LIVE</span>
+      </div>
+      <div class="card-desc">Prima opera della serie Ante.</div>
+      <div class="platforms"><span class="platform">behance ✓</span><span class="platform">saatchi ✓</span></div>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top:32px">POESIA — SERIE DETONATION</div>
+  <div class="grid">
+    <div class="card">
+      <div class="card-header">
+        <div><div class="card-title">💥 Detonation</div><div class="card-subtitle">14 POESIE PUBBLICATE</div></div>
+        <span class="badge badge-pub">LIVE</span>
+      </div>
+      <div class="card-desc">Serie di poesie brevi: È ssenza, Cosa vedi?, Braille, Lo senti?, Retrogusto, Chi sei?, Chi?, Dove?, Come?, Quando?, Quanto?, Perchè?, Tu?, Domani?</div>
+      <div class="platforms"><span class="platform">behance ✓</span><span class="platform">saatchi ✓</span><span class="platform">chatgpt</span></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div><div class="card-title">💥 Non provo. Eppure</div><div class="card-subtitle">POESIA IA</div></div>
+        <span class="badge badge-pub">LIVE</span>
+      </div>
+      <div class="card-desc">Poesia generata con IA.</div>
+      <div class="platforms"><span class="platform">behance ✓</span><span class="platform">github ✓</span></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div><div class="card-title">📋 Manifesto dei Romanzi Effimeri</div></div>
+        <span class="badge badge-pub">LIVE</span>
+      </div>
+      <div class="card-desc">Manifesto programmatico.</div>
+      <div class="platforms"><span class="platform">behance ✓</span><span class="platform">github ✓</span><span class="platform">saatchi ✓</span><span class="platform">instagram ✓</span></div>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top:32px">MUSICA & PROFUMI</div>
+  <div class="grid">
+    <div class="card">
+      <div class="card-header">
+        <div><div class="card-title">🎵 Traccia I — L'attesa</div><div class="card-subtitle">CANZONE SENZA NOTE E SENZA TESTO</div></div>
+        <span class="badge badge-dev">IN SVILUPPO</span>
+      </div>
+      <div class="card-desc">Concept musicale sinestetico.</div>
+      <div class="platforms"><span class="platform">saatchi</span><span class="platform">artlist</span></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div><div class="card-title">🌸 Profumi</div><div class="card-subtitle">IO · EQUILIBRIUM · DETONATION</div></div>
+        <span class="badge badge-dev">IN SVILUPPO</span>
+      </div>
+      <div class="card-desc">Tre profumi: Io (personale), Equilibrium (il migliore), Detonation (concettuale).</div>
+      <div class="platforms"><span class="platform">–</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ CANALI -->
+<div id="canali" class="section">
+  <div class="section-title">PUBBLICA</div>
+  <div class="grid">
+    <div class="channel-card">
+      <div class="channel-name">📦 KDP</div>
+      <div class="channel-url">kdp.amazon.com</div>
+      <div class="channel-purpose">Pubblicazione romanzi. Principale canale di distribuzione libri.</div>
+      <div class="channel-status">
+        <span class="badge badge-pub">ATTIVO</span>
+        <span class="channel-freq">per ogni romanzo</span>
+      </div>
+    </div>
+    <div class="channel-card">
+      <div class="channel-name">🎮 itch.io</div>
+      <div class="channel-url">andrea-fleber.itch.io</div>
+      <div class="channel-purpose">Giochi e strumenti. 4 progetti pubblicati. Monetizzazione diretta.</div>
+      <div class="channel-status">
+        <span class="badge badge-pub">ATTIVO</span>
+        <span class="channel-freq">per ogni release</span>
+      </div>
+    </div>
+    <div class="channel-card">
+      <div class="channel-name">🎨 Behance</div>
+      <div class="channel-url">behance.net</div>
+      <div class="channel-purpose">Portfolio arte visiva e progetti creativi. Audience professionale.</div>
+      <div class="channel-status">
+        <span class="badge badge-pub">ATTIVO</span>
+        <span class="channel-freq">per ogni opera</span>
+      </div>
+    </div>
+    <div class="channel-card">
+      <div class="channel-name">🖼 Saatchi Art</div>
+      <div class="channel-url">saatchiart.com</div>
+      <div class="channel-purpose">Vendita arte visiva. Immagini da adeguare con letsenhance.io.</div>
+      <div class="channel-status">
+        <span class="badge badge-pub">ATTIVO</span>
+        <span class="channel-freq">per ogni opera</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top:32px">SOCIAL & AUDIENCE</div>
+  <div class="grid">
+    <div class="channel-card">
+      <div class="channel-name">📸 Instagram</div>
+      <div class="channel-url">@strumenti.ia + personale</div>
+      <div class="channel-purpose">Due profili: @strumenti.ia per tool AI gratuiti (caroselli), personale per romanzi/arte.</div>
+      <div class="channel-status">
+        <span class="badge badge-pub">ATTIVO</span>
+        <span class="channel-freq">quotidiano (con AstrologIA)</span>
+      </div>
+    </div>
+    <div class="channel-card">
+      <div class="channel-name">🔗 Linktree</div>
+      <div class="channel-url">linktr.ee</div>
+      <div class="channel-purpose">Hub centrale per romanzi KDP. Collegato a Instagram.</div>
+      <div class="channel-status">
+        <span class="badge badge-pub">ATTIVO</span>
+        <span class="channel-freq">aggiornare per ogni libro</span>
+      </div>
+    </div>
+    <div class="channel-card">
+      <div class="channel-name">💻 GitHub</div>
+      <div class="channel-url">github.com</div>
+      <div class="channel-purpose">Repository codice, progetti tecnici, Egogramma, manifesto.</div>
+      <div class="channel-status">
+        <span class="badge badge-pub">ATTIVO</span>
+        <span class="channel-freq">per ogni progetto tech</span>
+      </div>
+    </div>
+    <div class="channel-card">
+      <div class="channel-name">🌐 Netlify</div>
+      <div class="channel-url">joyful-haupia / luminous-salmiakki</div>
+      <div class="channel-purpose">Hosting giochi browser. Legion Tycoon live.</div>
+      <div class="channel-status">
+        <span class="badge badge-pub">ATTIVO</span>
+        <span class="channel-freq">per ogni aggiornamento</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top:32px">STRUMENTI CREATIVI</div>
+  <div class="grid">
+    <div class="channel-card">
+      <div class="channel-name">☁ Cloudinary</div>
+      <div class="channel-url">cloudinary.com</div>
+      <div class="channel-purpose">Hosting immagini per Instagram Graph API (AstrologIA).</div>
+      <div class="channel-status"><span class="badge badge-pub">ATTIVO</span></div>
+    </div>
+    <div class="channel-card">
+      <div class="channel-name">📐 Canva</div>
+      <div class="channel-url">canva.com</div>
+      <div class="channel-purpose">Caroselli Instagram @strumenti.ia. Template nero/bianco.</div>
+      <div class="channel-status"><span class="badge badge-pub">ATTIVO</span></div>
+    </div>
+    <div class="channel-card">
+      <div class="channel-name">📋 Notion</div>
+      <div class="channel-url">notion.so</div>
+      <div class="channel-purpose">Questo dashboard. Centro di controllo progetti.</div>
+      <div class="channel-status"><span class="badge badge-pub">ATTIVO</span></div>
+    </div>
+    <div class="channel-card">
+      <div class="channel-name">📅 Later</div>
+      <div class="channel-url">later.com</div>
+      <div class="channel-purpose">Pianificazione post Instagram.</div>
+      <div class="channel-status"><span class="badge badge-dev">DA USARE</span></div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<style>
+/* ── POPUP STATO ── */
+.stato-popup {
+  display: none;
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 10px;
+  padding: 24px;
+  z-index: 1000;
+  min-width: 260px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+}
+.stato-popup h3 {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  color: #666;
+  margin-bottom: 16px;
+}
+.stato-popup .popup-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: #e8e8e8;
+}
+.stato-btn {
+  display: block;
+  width: 100%;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  border-radius: 6px;
+  border: 1px solid #333;
+  background: #111;
+  color: #e8e8e8;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.1s;
+}
+.stato-btn:hover { background: #222; border-color: #444; }
+.stato-btn.selected { border-color: #f0e040; color: #f0e040; }
+.popup-close {
+  margin-top: 8px;
+  background: transparent;
+  border: none;
+  color: #555;
+  font-size: 0.65rem;
+  font-family: 'Space Mono', monospace;
+  cursor: pointer;
+  width: 100%;
+  padding: 6px;
+  letter-spacing: 0.08em;
+}
+.popup-close:hover { color: #888; }
+.popup-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 999;
+}
+.badge { cursor: pointer; }
+.badge:hover { opacity: 0.8; }
+
+/* ── NOTA ── */
+.nota-area {
+  width: 100%;
+  background: #111;
+  border: 1px solid #333;
+  border-radius: 6px;
+  color: #e8e8e8;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  padding: 8px 10px;
+  margin-top: 8px;
+  resize: vertical;
+  min-height: 60px;
+}
+.nota-area:focus { outline: none; border-color: #555; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  background: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 6px;
+  padding: 10px 16px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.62rem;
+  color: #40f090;
+  letter-spacing: 0.06em;
+  z-index: 2000;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; }
+</style>
+
+<!-- POPUP -->
+<div class="popup-overlay" id="popupOverlay" onclick="closePopup()"></div>
+<div class="stato-popup" id="statoPopup">
+  <h3>CAMBIA STATO</h3>
+  <div class="popup-title" id="popupTitle"></div>
+  <button class="stato-btn" onclick="setStato('pub')">✅ PUBBLICATO</button>
+  <button class="stato-btn" onclick="setStato('ready')">📦 PRONTO PER KDP</button>
+  <button class="stato-btn" onclick="setStato('dev')">🔧 IN SVILUPPO</button>
+  <button class="stato-btn" onclick="setStato('wait')">⏸ IN ATTESA / STAND-BY</button>
+  <button class="stato-btn" onclick="setStato('idea')">💡 IDEA</button>
+  <textarea class="nota-area" id="notaArea" placeholder="Aggiungi una nota..."></textarea>
+  <button class="popup-close" onclick="closePopup()">× CHIUDI</button>
+</div>
+<div class="toast" id="toast">SALVATO ✓</div>
+
+<script>
+// ── TAB
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ── SERIE
+function toggleSeries(header) {
+  header.nextElementSibling.classList.toggle('open');
+}
+
+// ── STATO MAPS
+const STATO_MAP = {
+  pub:   { cls: 'badge-pub',   label: 'PUBBLICATO' },
+  ready: { cls: 'badge-ready', label: 'PRONTO KDP' },
+  dev:   { cls: 'badge-dev',   label: 'IN SVILUPPO' },
+  wait:  { cls: 'badge-wait',  label: 'IN ATTESA' },
+  idea:  { cls: 'badge-idea',  label: 'IDEA' },
+};
+
+// ── STORAGE
+const STORAGE_KEY = 'af_dashboard_stati';
+function loadStati() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+  catch { return {}; }
+}
+function saveStati(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+// ── CURRENT
+let currentBadge = null;
+let currentId = null;
+
+// ── INIT: assign IDs to all badges and apply saved states
+function initBadges() {
+  const stati = loadStati();
+  document.querySelectorAll('.badge').forEach((badge, i) => {
+    const id = 'badge_' + i;
+    badge.dataset.id = id;
+    badge.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openPopup(badge);
+    });
+    if (stati[id]) {
+      applyStato(badge, stati[id].stato, stati[id].nota, false);
+    }
+  });
+}
+
+function openPopup(badge) {
+  currentBadge = badge;
+  currentId = badge.dataset.id;
+  const stati = loadStati();
+  const saved = stati[currentId] || {};
+
+  document.getElementById('popupTitle').textContent =
+    badge.closest('.card-header, .series-item, .action-item, .channel-status')
+      ?.querySelector('.card-title, .series-item-name, .action-title, .channel-name')
+      ?.textContent?.trim() || badge.textContent.trim();
+
+  document.getElementById('notaArea').value = saved.nota || '';
+
+  // highlight current
+  document.querySelectorAll('.stato-btn').forEach(b => b.classList.remove('selected'));
+  if (saved.stato) {
+    const btns = document.querySelectorAll('.stato-btn');
+    const keys = ['pub','ready','dev','wait','idea'];
+    keys.forEach((k,i) => { if(k === saved.stato) btns[i].classList.add('selected'); });
+  }
+
+  document.getElementById('popupOverlay').style.display = 'block';
+  document.getElementById('statoPopup').style.display = 'block';
+}
+
+function closePopup() {
+  // save nota even on close
+  if (currentBadge && currentId) {
+    const stati = loadStati();
+    const nota = document.getElementById('notaArea').value.trim();
+    if (stati[currentId]) {
+      stati[currentId].nota = nota;
+      saveStati(stati);
+    }
+  }
+  document.getElementById('popupOverlay').style.display = 'none';
+  document.getElementById('statoPopup').style.display = 'none';
+  currentBadge = null;
+  currentId = null;
+}
+
+function setStato(statoKey) {
+  if (!currentBadge) return;
+  const nota = document.getElementById('notaArea').value.trim();
+  applyStato(currentBadge, statoKey, nota, true);
+  closePopup();
+  showToast();
+}
+
+function applyStato(badge, statoKey, nota, persist) {
+  const s = STATO_MAP[statoKey];
+  if (!s) return;
+  // remove old badge classes
+  Object.values(STATO_MAP).forEach(m => badge.classList.remove(m.cls));
+  badge.classList.add(s.cls);
+  badge.textContent = s.label;
+
+  // handle nota display
+  const parent = badge.closest('.card, .series-item, .action-item, .channel-card');
+  if (parent) {
+    let notaEl = parent.querySelector('.saved-nota');
+    if (nota) {
+      if (!notaEl) {
+        notaEl = document.createElement('div');
+        notaEl.className = 'saved-nota';
+        notaEl.style.cssText = 'font-family:Space Mono,monospace;font-size:0.6rem;color:#666;margin-top:6px;padding:6px 8px;background:#151515;border-radius:4px;border-left:2px solid #333;';
+        badge.parentElement.appendChild(notaEl);
+      }
+      notaEl.textContent = '📝 ' + nota;
+    } else if (notaEl) {
+      notaEl.remove();
+    }
+  }
+
+  if (persist) {
+    const stati = loadStati();
+    stati[badge.dataset.id] = { stato: statoKey, nota };
+    saveStati(stati);
+  }
+}
+
+function showToast() {
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ── START
+document.addEventListener('DOMContentLoaded', initBadges);
+</script>
+</body>
+</html>
